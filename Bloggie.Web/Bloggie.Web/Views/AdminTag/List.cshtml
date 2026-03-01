@@ -1,0 +1,43 @@
+﻿@model List<Bloggie.Web.Models.Domain.Tag>
+
+<div class="Container mb-3">
+    <div>
+        <h3>View Tags - Admin Functionality</h3>
+    </div>
+</div>
+
+
+<div class="Container mb-3">
+    @if(@Model != null && @Model.Any())
+    {
+        <div class="container mb-4">
+            <table class="table table-striped">
+                ...<thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Name</th>
+                        <th>Display Name</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(var tag in @Model)
+                    {
+                        <tr>
+                            <td>@tag.Id</td>
+                            <td>@tag.Name</td>
+                            <td>@tag.DisplayName</td>
+                            <td>
+                                <a asp-area="" asp-controller="AdminTag" asp-action="Edit" asp-route-id="@tag.Id">Edit</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <h3 class="mb-lg-3" style="color:red">No Tags Found!</h3>
+    }
+</div>
