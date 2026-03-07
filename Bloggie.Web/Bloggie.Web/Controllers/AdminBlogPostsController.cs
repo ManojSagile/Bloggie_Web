@@ -2,18 +2,20 @@
 using Bloggie.Web.Models.Domain;
 using Bloggie.Web.Models.EditModels;
 using Bloggie.Web.Models.ViewModels;
+using Bloggie.Web.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace Bloggie.Web.Controllers
 {
     public class AdminBlogPostsController : Controller
     {
 
-        private readonly BloggieDbContext _bloggieDbContext;
+        private readonly IBlogPostRepository _blogPostRepository;
 
-        public AdminBlogPostsController(BloggieDbContext bloggieDbContext)
+        public AdminBlogPostsController(IBlogPostRepository blogPostRepository)
         {
-            _bloggieDbContext = bloggieDbContext;
+            _blogPostRepository = blogPostRepository;
         }
         [HttpGet]
         public IActionResult Add()
@@ -21,37 +23,25 @@ namespace Bloggie.Web.Controllers
             return View();
         }
         [HttpPost]
-        public IActionResult Add(AddBlogPostRequest addBlogPostRequest)
+        public async Task<IActionResult> Add(AddBlogPostRequest addBlogPostRequest)
         {
-            BlogPost blogPost = new BlogPost
-            {
-                Heading = addBlogPostRequest.Heading,
-                PageTitle = addBlogPostRequest.PageTitle,
-                Content = addBlogPostRequest.Content,
-                ShortDescription = addBlogPostRequest.ShortDescription,
-                FeaturedImageUrl = addBlogPostRequest.FeaturedImageUrl,
-                UrlHandle = addBlogPostRequest.UrlHandle,
-                PublishDate = addBlogPostRequest.PublishDate,
-                Visible = addBlogPostRequest.Visible,
-            };
-
-            _bloggieDbContext.BlogPosts.Add(blogPost);
-            _bloggieDbContext.SaveChanges();
+            var blogPost = await _blogPostRepository.AddBlogPostAsync(addBlogPostRequest);
 
             return RedirectToAction("List");
         }
 
         [HttpGet]
-        public IActionResult List()
+        public async Task<IActionResult> List()
         {
-            var blogPosts = _bloggieDbContext.BlogPosts.ToList();
+            var blogPosts = await _blogPostRepository.GetAllBlogPostsAsync();
 
             return View(blogPosts);
         }
         [HttpGet]
-        public IActionResult Edit(Guid id)
+        public async Task<IActionResult> Edit(Guid id)
         {
-            var blogPost = _bloggieDbContext.BlogPosts.FirstOrDefault(x => x.Id == id);
+            var blogPost = await _blogPostRepository.GetBlogPostAsync(id);
+
             EditBlogPostRequest existedBlogPost = new EditBlogPostRequest
             {
                 Id = blogPost.Id,
@@ -69,39 +59,26 @@ namespace Bloggie.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult Edit(EditBlogPostRequest editBlogPostRequest)
+        public async Task<IActionResult> Edit(EditBlogPostRequest editBlogPostRequest)
         {
-            var id = editBlogPostRequest.Id;
-            if (id != null)
+            var editedBlogPost = await _blogPostRepository.EditBlogPostAsync(editBlogPostRequest);
+
+            if (editedBlogPost != null)
             {
-                var existedBlogPost = _bloggieDbContext.BlogPosts.FirstOrDefault(x => x.Id == id);
-
-                existedBlogPost.Heading = editBlogPostRequest.Heading;
-                existedBlogPost.PageTitle = editBlogPostRequest.PageTitle;
-                existedBlogPost.Content = editBlogPostRequest.Content;
-                existedBlogPost.ShortDescription = editBlogPostRequest.ShortDescription;
-                existedBlogPost.FeaturedImageUrl = editBlogPostRequest.FeaturedImageUrl;
-                existedBlogPost.UrlHandle = editBlogPostRequest.UrlHandle;
-                existedBlogPost.PublishDate = editBlogPostRequest.PublishDate;
-                existedBlogPost.Visible = editBlogPostRequest.Visible;
-
-                _bloggieDbContext.SaveChanges();
-
                 return RedirectToAction("List");
             }
-            return RedirectToAction("Edit", new { id = id });
+
+            return RedirectToAction("Edit", new { id = editBlogPostRequest.Id });
         }
 
         [HttpPost]
-        public IActionResult Delete(Guid id)
+        public async Task<IActionResult> Delete(Guid id)
         {
-            var existedBlogPost = _bloggieDbContext.BlogPosts.FirstOrDefault(x => x.Id == id);
-            if (existedBlogPost != null)
-            {
-                _bloggieDbContext.BlogPosts.Remove(existedBlogPost);
-                _bloggieDbContext.SaveChanges();
-                return RedirectToAction("List");
+            var deletedBlogPost = await _blogPostRepository.DeleteBlogPostAsync(id);
 
+            if (deletedBlogPost != null)
+            {
+                return RedirectToAction("List");
             }
             return RedirectToAction("Edit", new { id = id });
         }
