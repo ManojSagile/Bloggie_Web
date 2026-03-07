@@ -1,0 +1,67 @@
+﻿@model Bloggie.Web.Models.EditModels.EditBlogPostRequest
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+<div class="Container mb-3">
+    <div>
+        <h3>Add Blog Post Request - Admin Functionality</h3>
+    </div>
+</div>
+
+<div class="container">
+
+    <form method="post">
+
+        <div class="mb-3">
+            <label class="form-label">Id</label>
+            <input type="text" class="form-control" asp-for="Id" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Heading</label>
+            <input type="text" class="form-control" asp-for="Heading" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Page Title</label>
+            <input type="text" class="form-control" asp-for="PageTitle" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Content</label>
+            <textarea class="form-control" rows="6" asp-for="Content"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Short Description</label>
+            <textarea class="form-control" rows="3" asp-for="ShortDescription"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Featured Image URL</label>
+            <input type="text" class="form-control" asp-for="FeaturedImageUrl" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">URL Handle</label>
+            <input type="text" class="form-control" asp-for="UrlHandle" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Publish Date</label>
+            <input type="date" class="form-control" asp-for="PublishDate" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" asp-for="Visible" />
+            <label class="form-check-label">Visible</label>
+        </div>
+
+        <button type="submit" class="btn btn-success">Update</button>
+        <button type="submit" class="btn btn-danger" asp-area="" asp-controller="AdminBlogPosts" asp-action="Delete" asp-route-id="@Model.Id">Delete</button>
+
+    </form>
+</div>
