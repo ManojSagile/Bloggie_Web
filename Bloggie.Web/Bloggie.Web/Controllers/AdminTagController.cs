@@ -2,17 +2,19 @@
 using Bloggie.Web.Models.Domain;
 using Bloggie.Web.Models.EditModels;
 using Bloggie.Web.Models.ViewModels;
+using Bloggie.Web.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace Bloggie.Web.Controllers
 {
     public class AdminTagController : Controller
     {
-        private readonly BloggieDbContext _bloggieDbContext;
+        private readonly ITagRepository _tagRepository;
 
-        public AdminTagController(BloggieDbContext bloggieDbContext) 
+        public AdminTagController(ITagRepository tagRepository) 
         {
-            _bloggieDbContext = bloggieDbContext;
+            _tagRepository = tagRepository;
         }
         [HttpGet]
         public IActionResult Add()
@@ -21,35 +23,27 @@ namespace Bloggie.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult Add(AddTagRequest addTagRequest)
+        public async Task<IActionResult> Add(AddTagRequest addTagRequest)
         {
             //addTagRequest is not equal means not same as Tag Class.Now we have to Map addTagRequest to Tag Model because DbContext only knows Tag Properties
-            Tag tag = new Tag
-            {
-                Name = addTagRequest.Name,
-                DisplayName = addTagRequest.DisplayName,
-            };
 
-            if(addTagRequest != null)
-            {
-                _bloggieDbContext.Tags.Add(tag);
-                _bloggieDbContext.SaveChanges();
-            }
+            var tag = await _tagRepository.AddTagAsync(addTagRequest);
 
             return RedirectToAction("List");
         }
 
         [HttpGet]
-        public IActionResult List()
+        public async Task<IActionResult> List()
         {
-            var tags = _bloggieDbContext.Tags.ToList();
+
+            var tags = await _tagRepository.GetAllTagsAsync();
             return View(tags);
         }
-
+        
         [HttpGet]
-        public IActionResult Edit(Guid id)
+        public async Task<IActionResult> Edit(Guid id)
         {
-            var tag = _bloggieDbContext.Tags.FirstOrDefault(x => x.Id == id);
+            var tag = await _tagRepository.GetTagAsync(id);
 
             if(tag != null)
             {
@@ -67,20 +61,12 @@ namespace Bloggie.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult Edit(EditTagRequest editTagRequest)
+        public async Task<IActionResult> Edit(EditTagRequest editTagRequest)
         {
-            var id = editTagRequest.Id;
+            var editedTag = await _tagRepository.EditTagAsync(editTagRequest);
 
-            var existedTag = _bloggieDbContext.Tags.FirstOrDefault(x => x.Id == id);
-
-            if(existedTag!=null)
+            if(editedTag != null)
             {
-                //If Id Exist in the DB We will simply load the new details to Tags table properties and then Save the Changes
-                existedTag.Name = editTagRequest.Name;
-                existedTag.DisplayName = editTagRequest.DisplayName;
-
-                _bloggieDbContext.SaveChanges();
-
                 return RedirectToAction("List");
             }
             //IF no id Exist in the DB 
@@ -88,17 +74,15 @@ namespace Bloggie.Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult Delete(Guid id)
+        public async Task<IActionResult> Delete(Guid id)
         {
-            var tag = _bloggieDbContext.Tags.FirstOrDefault(x => x.Id == id);
+            var tag = await _tagRepository.DeleteTagAsync(id);
 
             if(tag != null)
             {
-                _bloggieDbContext.Remove(tag);
-                _bloggieDbContext.SaveChanges();
-
                 return RedirectToAction("List");
             }
+
             return RedirectToAction("Edit", new {id=id});
         }
     }
