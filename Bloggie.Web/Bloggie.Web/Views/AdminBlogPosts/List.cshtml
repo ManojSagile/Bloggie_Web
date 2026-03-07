@@ -1,0 +1,59 @@
+﻿@model List<Bloggie.Web.Models.Domain.BlogPost>
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+<div class="Container mb-3">
+	<div>
+		<h3>View Tags - Admin Functionality</h3>
+	</div>
+</div>
+
+<div class="Container mb-3">
+	@if(@Model != null && Model.Any())
+	{
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Id</th>
+					<th>Heading</th>
+					<th>Page Title</th>
+					<th>Content</th>
+					<th>Short Description</th>
+					<th>Image URL</th>
+					<th>URL Handle</th>
+					<th>Publish Date</th>
+					<th>Visibility</th>
+					<th></th>
+				</tr>
+			</thead>]
+			<tbody>
+				@foreach(var blogPost in @Model)
+				{
+					<tr>
+						<td>@blogPost.Id</td>
+						<td>@blogPost.Heading</td>
+						<td>@blogPost.PageTitle</td>
+						<td>@blogPost.Content</td>
+						<td>@blogPost.ShortDescription</td>
+						<td>@blogPost.FeaturedImageUrl</td>
+						<td>@blogPost.UrlHandle</td>
+						<td>@blogPost.PublishDate</td>
+						<td>@blogPost.Visible</td>
+						<td>
+							<a asp-area="" asp-controller="AdminBlogPosts" asp-action="Edit" asp-route-id="@blogPost.Id">Edit</a>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	}
+	else
+	{
+		<h3 style="color:red">No Blog post Found</h3>
+	}
+</div>
+
+
